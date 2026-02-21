@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>宅建カウントダウン Pro</title>
+  <style>
+    :root{
+      --bg0:#07080c;
+      --bg1:#0b0d12;
+      --card:rgba(255,255,255,.06);
+      --card2:rgba(255,255,255,.09);
+      --line:rgba(255,255,255,.10);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.70);
+      --muted2:rgba(255,255,255,.55);
+      --shadow:0 24px 70px rgba(0,0,0,.55);
+      --r:22px;
+      --ok:#7CFFB2;
+      --warn:#FFD37C;
+      --danger:#FF6B6B;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1100px 700px at 20% 10%, rgba(124,255,178,.10), transparent 55%),
+        radial-gradient(1000px 700px at 80% 20%, rgba(255,211,124,.10), transparent 55%),
+        radial-gradient(900px 700px at 50% 80%, rgba(255,107,107,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    }
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; margin:10px 0 16px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .title h1{
+      margin:0;
+      font-size: clamp(20px, 3.5vw, 30px);
+      letter-spacing:.02em;
+    }
+    .title .sub{
+      color:var(--muted);
+      font-size: 13px;
+      letter-spacing:.06em;
+    }
+    .pill{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      padding:10px 12px;
+      border-radius:999px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      display:flex; align-items:center; gap:10px;
+      min-width: 220px;
+      justify-content:space-between;
+    }
+    .pill .k{color:var(--muted2); font-size:12px}
+    .pill .v{font-variant-numeric: tabular-nums; font-size:12px; color:var(--muted)}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+      .pill{min-width:unset}
+    }
+    .hero{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(900px 400px at 15% 10%, rgba(124,255,178,.18), transparent 60%),
+                  radial-gradient(700px 420px at 85% 20%, rgba(255,211,124,.16), transparent 60%),
+                  radial-gradient(700px 520px at 60% 95%, rgba(255,107,107,.12), transparent 60%);
+      filter: blur(10px);
+      opacity:.8;
+      pointer-events:none;
+    }
+    .hero > *{position:relative}
+
+    .count{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:8px;
+      margin-top: 12px;
+    }
+
+    .box{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(0,0,0,.22);
+      padding: 12px 8px 14px;
+      text-align:center;
+    }
+    .num{
+      font-size: clamp(24px, 4.5vw, 40px);
+      font-weight: 800;
+      letter-spacing:.02em;
+      font-variant-numeric: tabular-nums;
+      line-height:1.0;
+      margin-top:4px;
+    }
+    .lab{
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing:.1em;
+    }
+    .status{
+      margin-top: 14px;
+      display:flex; flex-wrap:wrap; gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot{
+      width:8px; height:8px; border-radius:999px;
+      background: var(--ok);
+      box-shadow: 0 0 0 6px rgba(124,255,178,.10);
+    }
+    .dot.warn{background: var(--warn); box-shadow: 0 0 0 6px rgba(255,211,124,.10);}
+    .dot.danger{background: var(--danger); box-shadow: 0 0 0 6px rgba(255,107,107,.10);}
+    .msg{
+      margin: 14px 0 0;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .side{
+      display:flex; flex-direction:column; gap:16px;
+    }
+    .card{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: var(--r);
+      padding: 14px;
+      box-shadow: 0 16px 50px rgba(0,0,0,.40);
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size: 13px;
+      letter-spacing:.12em;
+      color: var(--muted);
+      font-weight:700;
+      text-transform: uppercase;
+    }
+    .row{
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      padding:10px 10px;
+      border-radius:14px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      margin-bottom:10px;
+    }
+    .row:last-child{margin-bottom:0}
+    .row .k{color: var(--muted); font-size:12px}
+    .row .v{color: var(--text); font-size:12px; font-variant-numeric: tabular-nums; display:flex; align-items:center;}
+
+    /* Input Styling */
+    .input-num {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 4px 6px;
+      width: 55px;
+      text-align: right;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .input-num:focus { border-color: var(--ok); background: rgba(255,255,255,.12); box-shadow: 0 0 8px rgba(124,255,178,0.2);}
+    .unit { font-size: 10px; color: var(--muted2); margin-left: 5px; }
+
+    .btns{
+      display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;
+    }
+    button{
+      appearance:none; border:none;
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      font-weight: 650;
+      font-size: 13px;
+      letter-spacing:.02em;
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease;
+    }
+    button:active{transform: translateY(1px) scale(.99)}
+    button:hover{background: rgba(255,255,255,.11)}
+    .small{font-size:11px; color:var(--muted2); margin-top:10px; line-height:1.5}
+    .foot{
+      margin-top: 16px;
+      color: var(--muted2);
+      font-size: 12px;
+      text-align:center;
+      opacity:.9;
+    }
+    .link{
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>宅建カウントダウン</h1>
+        <div class="sub" id="subtitle">—</div>
+      </div>
+      <div class="pill">
+        <div>
+          <div class="k">目標</div>
+          <div class="v" id="targetLabel">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="k">今</div>
+          <div class="v" id="nowLabel">—</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="hero">
+        <div class="badge" id="phaseBadge"><span class="dot" id="phaseDot"></span><span id="phaseText">—</span></div>
+
+        <div class="count" aria-label="カウントダウン（残り月・週・日）">
+          <div class="box"><div class="num" id="rm">—</div><div class="lab">MONTHS</div></div>
+          <div class="box"><div class="num" id="rw">—</div><div class="lab">WEEKS</div></div>
+          <div class="box"><div class="num" id="rd">—</div><div class="lab">DAYS</div></div>
+        </div>
+
+        <p class="msg" id="message">—</p>
+
+        <div class="status">
+          <div class="badge">今日の一手：<b id="todayAction">—</b></div>
+          <div class="badge">連続更新：<b id="streak">—</b> 日</div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <h2>習熟度：未正解残り数</h2>
+          <div class="row">
+            <div class="k">権利関係</div>
+            <div class="v">
+              <input type="number" id="wrongKenri" class="input-num" min="0" placeholder="0">
+              <span class="unit">問</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="k">法令上の制限</div>
+            <div class="v">
+              <input type="number" id="wrongHorei" class="input-num" min="0" placeholder="0">
+              <span class="unit">問</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="k">宅建業法</div>
+            <div class="v">
+              <input type="number" id="wrongGyohou" class="input-num" min="0" placeholder="0">
+              <span class="unit">問</span>
+            </div>
+          </div>
+          <div class="small">※「0」に近づくほど、合格は現実になります。</div>
+        </div>
+
+        <div class="card">
+          <h2>Plan</h2>
+          <div class="row"><div class="k">今日</div><div class="v" id="planToday">—</div></div>
+          <div class="row"><div class="k">今週</div><div class="v" id="planWeek">—</div></div>
+          <div class="row"><div class="k">直前期</div><div class="v" id="planFinal">—</div></div>
+          <div class="small">※細かい計画は、あなたの脳が勝手に盛ります。</div>
+        </div>
+
+        <div class="card">
+          <h2>Tools</h2>
+          <div class="btns">
+            <button id="btnCheer">気合い注入</button>
+            <button id="btnResetStreak">連続更新リセット</button>
+            <button id="btnAddHome">ホーム画面に追加</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="foot">動作が不安定なら、<span class="link">https</span>で開くのが正解です。</div>
+  </div>
+
+<script>
+(() => {
+  const TARGET_ISO = "2026-10-18T13:00:00+09:00";
+  const EXAM_NAME = "宅建（宅地建物取引士）";
+  const KEY_STREAK = "takken_countdown_streak_v1";
+  const KEY_LASTOPEN = "takken_countdown_lastopen_v1";
+  const PROGRESS_KEYS = ["wrongKenri", "wrongHorei", "wrongGyohou"];
+
+  const $ = (id) => document.getElementById(id);
+  const target = new Date(TARGET_ISO);
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  function fmtJP(d){
+    const y = d.getFullYear();
+    const m = d.getMonth()+1;
+    const da = d.getDate();
+    const wd = ["日","月","火","水","木","金","土"][d.getDay()];
+    const hh = pad2(d.getHours());
+    const mm = pad2(d.getMinutes());
+    return `${y}/${m}/${da}（${wd}） ${hh}:${mm}`;
+  }
+
+  function addMonthsKeepDay(base, months){
+    const out = new Date(base);
+    out.setMonth(base.getMonth() + months, 1);
+    const lastDay = new Date(out.getFullYear(), out.getMonth() + 1, 0).getDate();
+    out.setDate(Math.min(base.getDate(), lastDay));
+    return out;
+  }
+
+  function calcRemainingMWD(now, target){
+    if (target <= now) return { months: 0, weeks: 0, days: 0 };
+    let months = 0;
+    for (let i=1; i<=240; i++){
+      if (addMonthsKeepDay(now, i) <= target) months = i;
+      else break;
+    }
+    const anchor = addMonthsKeepDay(now, months);
+    const totalDays = Math.max(0, Math.floor((target - anchor) / 86400000));
+    return { months, weeks: Math.floor(totalDays / 7), days: totalDays % 7 };
+  }
+
+  function getPhase(daysTotal){
+    if (daysTotal > 100) return {key:"build", text:"仕込み期：基礎を分厚く（焦らない、ただ毎日）", dot:""};
+    if (daysTotal > 30)  return {key:"push",  text:"加速期：弱点を狙い撃ち（点数が伸びる時期）", dot:"warn"};
+    if (daysTotal > 0)   return {key:"final", text:"直前期：得点源を固定（迷ったら過去問）", dot:"danger"};
+    return {key:"done", text:"本番：深呼吸 → 1問目から取りにいく", dot:"danger"};
+  }
+
+  const cheers = [
+    "今日は“やる気”じゃなくて“着手”で勝つ日。5分だけやろう。",
+    "過去の自分は関係ない。今の1ページが、合格率を上げる。",
+    "迷ったら、問題を解く。悩んだら、復習する。シンプル最強。",
+    "宅建は“天才決定戦”じゃない。“継続者の回収ゲーム”だ。",
+    "今日のあなたは、未来のあなたの“貯金”です（利息つき）。"
+  ];
+
+  const actions = [
+    "過去問10問だけ（解説まで）",
+    "権利関係を1テーマだけ",
+    "法令上の制限を“数字だけ”暗記",
+    "宅建業法：重要論点の○×を30本",
+    "間違いノートを3つ潰す"
+  ];
+
+  function setMessage(daysTotal){
+    if (daysTotal > 120) return "勝ち筋は“早めに薄く広く”→“あとで濃く狭く”。今はまず土台。";
+    if (daysTotal > 60)  return "ここから“点数が伸びるゾーン”。間違いの傾向をメモすると爆伸びします。";
+    if (daysTotal > 30)  return "直前期の入口。新しい教材は増やさず、過去問の精度で殴りましょう。";
+    if (daysTotal > 0)   return "今は“得点源固定”。悩む問題を減らすほど本番がラクになります。";
+    return "本番当日。落ち着いて、取れるところから回収。あなたは積み上げてきた。";
+  }
+
+  function handleStreak(){
+    const now = new Date();
+    const today = now.toISOString().slice(0,10);
+    const last = localStorage.getItem(KEY_LASTOPEN);
+    let streak = parseInt(localStorage.getItem(KEY_STREAK) || "0", 10);
+    if (!last) streak = 1;
+    else if (last !== today){
+      const y = new Date(now); y.setDate(y.getDate()-1);
+      if (last === y.toISOString().slice(0,10)) streak += 1; else streak = 1;
+    }
+    localStorage.setItem(KEY_STREAK, String(streak));
+    localStorage.setItem(KEY_LASTOPEN, today);
+    $("streak").textContent = String(streak);
+  }
+
+  function initProgress(){
+    PROGRESS_KEYS.forEach(id => {
+      const el = $(id);
+      el.value = localStorage.getItem(`takken_prog_${id}`) || "";
+      el.addEventListener('input', (e) => {
+        localStorage.setItem(`takken_prog_${id}`, e.target.value);
+      });
+    });
+  }
+
+  function update(){
+    const now = new Date();
+    const diff = target - now;
+    const daysTotal = Math.floor(diff / 86400000);
+
+    $("targetLabel").textContent = fmtJP(target);
+    $("nowLabel").textContent = fmtJP(now);
+    $("subtitle").textContent = `${EXAM_NAME}まで、いま何秒を積むか。`;
+
+    if (diff <= 0){
+      $("rm").textContent = "0"; $("rw").textContent = "0"; $("rd").textContent = "0";
+      $("phaseText").textContent = getPhase(0).text;
+      $("message").textContent = setMessage(0);
+      return;
+    }
+
+    const { months, weeks, days } = calcRemainingMWD(now, target);
+    $("rm").textContent = String(months);
+    $("rw").textContent = String(weeks);
+    $("rd").textContent = String(days);
+
+    const ph = getPhase(daysTotal);
+    $("phaseText").textContent = ph.text;
+    $("phaseDot").className = "dot " + ph.dot;
+    $("message").textContent = setMessage(daysTotal);
+
+    const seed = Math.floor((new Date().setHours(0,0,0,0)) / 86400000);
+    $("todayAction").textContent = actions[seed % actions.length];
+
+    let tPlan = "演習 or 復習（最低30分）", wPlan = "間違い傾向の洗い出し", fPlan = "過去問の回転数を増やす";
+    if (daysTotal > 100){
+      tPlan = "基礎を薄く広く（インプット中心）"; wPlan = "分野ごとの穴を発見"; fPlan = "土台を整える";
+    } else if (daysTotal > 30){
+      tPlan = "過去問中心＋弱点補強"; wPlan = "弱点2つを重点的に"; fPlan = "得点源（業法/法令）を固める";
+    }
+    $("planToday").textContent = tPlan; $("planWeek").textContent = wPlan; $("planFinal").textContent = fPlan;
+  }
+
+  $("btnCheer").addEventListener("click", () => $("message").textContent = cheers[Math.floor(Math.random() * cheers.length)]);
+  $("btnResetStreak").addEventListener("click", () => { localStorage.setItem(KEY_STREAK, "0"); $("streak").textContent = "0"; });
+  $("btnAddHome").addEventListener("click", () => alert("Safariの共有ボタン →『ホーム画面に追加』を選択してください。"));
+
+  handleStreak();
+  initProgress();
+  update();
+  setInterval(update, 1000);
+})();
+</script>
+</body>
+</html>
